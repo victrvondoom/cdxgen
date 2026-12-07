@@ -74,8 +74,8 @@ cdx-validate -i bom.json -r json --fail-severity medium
 | `-o, --report-file`                        | stdout     | Write the report to a file.                                                                                                   |
 | `--schema` / `--no-schema`                 | on         | Toggle JSON-schema validation.                                                                                                |
 | `--deep` / `--no-deep`                     | on         | Toggle metadata / purl / ref / property deep checks.                                                                          |
-| `-b, --benchmark`                          | all        | Comma list of `scvs`, `scvs-l1`, `scvs-l2`, `scvs-l3`, `cra`, `cisa`, `cisa-ai`.                                              |
-| `--categories`                             | all        | Comma list of rule categories (`compliance-scvs`, `compliance-cra`, `compliance-cisa`, `compliance-cisa-ai`).                 |
+| `-b, --benchmark`                          | standard packs | Comma list of `scvs`, `scvs-l1`, `scvs-l2`, `scvs-l3`, `cra`, `cisa`, `cisa-ai`, `cbom-completeness`.                                              |
+| `--categories`                             | standard packs | Comma list of rule categories (`compliance-scvs`, `compliance-cra`, `compliance-cisa`, `compliance-cisa-ai`, `compliance-cbom`).                 |
 | `--min-severity`                           | `info`     | Drop findings below this severity from the report.                                                                            |
 | `--fail-severity`                          | `high`     | Exit code 3 if any failing finding is ≥ this severity.                                                                        |
 | `--include-manual` / `--no-include-manual` | on         | Show non-automatable manual-review findings.                                                                                  |
@@ -434,6 +434,23 @@ Reporters are intentionally implemented as independent modules under
 `bom-audit` and any future validator can reuse them without duplication.
 
 ---
+
+## CBOM algorithm inventory completeness
+
+This benchmark is opt-in; it does not change default validation reports.
+Run `cdx-validate -i cbom.json --benchmark cbom-completeness`. Add
+`--fail-severity medium` to make completeness findings fail a CI job. The starter
+benchmark checks that reported algorithm assets have an OID (`CBOM-001`), a
+known primitive (`CBOM-002`), and the matching parameter set when the
+registered post-quantum OID defines one (`CBOM-003`). The report identifies
+the affected component references. Use `cdxgen --include-crypto` with the
+appropriate source analyzer, or verify the fields from the original
+certificate or cryptography inventory producer.
+
+A rule with no applicable assets is reported as manual (not assessed), not
+as a pass. A passing check does not prove complete source coverage or that
+the cryptography is secure. This benchmark is not a CISA profile and does
+not yet check usage, provenance, or protocol coverage.
 
 ## See also
 
