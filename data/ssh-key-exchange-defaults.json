@@ -1,0 +1,37 @@
+{
+  "$comment": "Upstream OpenSSH KEX preferences, not a negotiated result or a distro policy. Each range is lower-inclusive and upper-exclusive. hybridOffers lists hybrid entries only, in preference order. The source is the portable client/server default proposal. Other SSH implementations and versions outside these sourced ranges are unknown.",
+  "openssh": [
+    {
+      "min": [8, 9],
+      "max": [9, 0],
+      "preferredClass": "classical",
+      "preferred": "curve25519-sha256",
+      "hybridOffers": ["sntrup761x25519-sha512@openssh.com"],
+      "source": "https://github.com/openssh/openssh-portable/blob/V_8_9_P1/myproposal.h"
+    },
+    {
+      "min": [9, 0],
+      "max": [9, 9],
+      "preferredClass": "sntrup761-hybrid",
+      "preferred": "sntrup761x25519-sha512@openssh.com",
+      "hybridOffers": ["sntrup761x25519-sha512@openssh.com"],
+      "source": "https://github.com/openssh/openssh-portable/blob/V_9_0_P1/myproposal.h"
+    },
+    {
+      "min": [9, 9],
+      "max": [10, 0],
+      "preferredClass": "sntrup761-hybrid",
+      "preferred": "sntrup761x25519-sha512",
+      "hybridOffers": ["sntrup761x25519-sha512", "sntrup761x25519-sha512@openssh.com", "mlkem768x25519-sha256"],
+      "source": "https://github.com/openssh/openssh-portable/blob/V_9_9_P1/myproposal.h"
+    },
+    {
+      "min": [10, 0],
+      "max": [10, 7],
+      "preferredClass": "mlkem-hybrid",
+      "preferred": "mlkem768x25519-sha256",
+      "hybridOffers": ["mlkem768x25519-sha256", "sntrup761x25519-sha512", "sntrup761x25519-sha512@openssh.com"],
+      "source": "https://github.com/openssh/openssh-portable/blob/V_10_0_P1/myproposal.h"
+    }
+  ]
+}
