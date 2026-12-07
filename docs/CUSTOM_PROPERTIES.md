@@ -1975,12 +1975,16 @@ property is emitted that appears nowhere in this file.
 - `cdx:crypto:tls:clientHelloBytes`
 - `cdx:crypto:tls:configuredGroups`
 - `cdx:crypto:tls:configuredHybridPq`
+- `cdx:crypto:tls:configuredGroupListPartial`
 - `cdx:crypto:tls:configSource`
 - `cdx:crypto:tls:defaultGroups`
 - `cdx:crypto:tls:settingSource`
 - `cdx:crypto:tls:defaultKeyExchange`
 - `cdx:crypto:tls:defaultOverride`
 - `cdx:crypto:tls:defaultSource`
+- `cdx:crypto:tls:effectiveKeyExchange`
+- `cdx:crypto:tls:effectiveSource`
+- `cdx:crypto:tls:effectiveConflict`
 - `cdx:crypto:tls:helloRetry`
 - `cdx:crypto:tls:keyShareGroups`
 - `cdx:crypto:tls:negotiatedGroup`
@@ -2629,6 +2633,18 @@ Container and rootfs scans turn the systemd unit files and init scripts that OS 
 - **Kubernetes secret locations:** an occurrence of a certificate read from a secret is `<file>#data.<key>` or `<file>#stringData.<key>` (`<key>` is `tls.crt` or `ca.crt`); `internal:SrcFile` is the file path without the fragment.
 - **Certificate source types** for `cdx:crypto:sourceType`: the existing values plus `ca-blocklist`, `ca-deselected`, `java-truststore`, `language-bundle`, `server-config`, `k8s-secret`, `embedded-binary`, `pin`, `host-store`, `observed-tls` (a certificate read from the chain a server presented in a traced TLS ≤ 1.2 handshake; the occurrence location is `tls://<host>:<port>`), `public-key-file` (a public-key component read from a standalone key file: PEM or DER SPKI or PKCS #1, an OpenSSH `.pub` or `authorized_keys` line, or an RFC 4716 block)
 - **Go toolchain per executable:** `cdx:go:buildVersion` (on `file` components with `internal:is_executable`, e.g. `go1.27.2` from the binary's buildinfo header, or `unknown-pre-1.18` for old pointer-based layouts), `cdx:go:cgoEnabled` (`true`/`false` from the module-info build lines, omitted when the binary records none), `cdx:go:cgoEnvFlagNames` (comma-separated names of the non-empty `CGO_*FLAGS` settings; their values are host C compiler flags and never leave the binary), `cdx:go:trimpath`, `cdx:go:buildmode`
+- **Effective TLS key-exchange evidence:** On the same component or service,
+  `cdx:crypto:tls:effectiveSource` is `observed` for a negotiated group,
+  otherwise `configured` for an explicit group setting, otherwise `default`.
+  `cdx:crypto:tls:effectiveKeyExchange` distinguishes `classical`, `hybrid-pq`,
+  `pre-standard-hybrid`, `post-quantum-only`, `mixed` and `unknown`.
+  An unknown explicit group or runtime-dependent setting does not inherit a
+  default. The same applies when `configuredGroupListPartial=true`: the
+  reported names omit inherited or removed OpenSSL groups. Offers and
+  outcome codes alone do not establish negotiation.
+  `cdx:crypto:tls:effectiveConflict` records disjoint known classes reported
+  by different sources on the same subject. It does not imply a failed
+  handshake or compare unrelated components elsewhere in the BOM.
 - **TLS key exchange defaults and observed handshakes:** `cdx:crypto:tls:defaultKeyExchange` (`hybrid-pq`, `pre-standard-hybrid` or `classical`: what the component's TLS library offers by default, decided from `data/tls-key-exchange-defaults.json`, whose every entry cites the upstream release note that states the default; a component whose version is unknown, out of range or not comparable, a rustls component whose crypto provider neither its resolved features nor its dependencies show, and a Go dependency module, gain nothing; Go is decided from the main module's go line, its godebug settings and the toolchain), `cdx:crypto:tls:defaultGroups` (the default groups, IANA names in offer order, comma separated), `cdx:crypto:tls:defaultSource` (the data file entry that decided, such as `openssl@>=3.5.0`), `cdx:crypto:tls:defaultOverride` (what turned a Go default off: an explicit setting such as `godebug:tlsmlkem=0` or `godebug:default=go1.21`, or `go-directive:go1.22` when the main module's go line predates the release that turned the group on), `cdx:crypto:tls:configuredGroups`, `cdx:crypto:tls:configuredHybridPq` (`true`/`false`), `cdx:crypto:tls:configSource` (`nginx`, `apache`, `openssl-cnf` or `java-security`) and `cdx:crypto:sourceLocation` (`<file>:<line>`) on the `protocol` component the cbom scan builds for one configuration file with an explicit group setting (bom-ref `crypto/protocol/tls-config/<path>`; audit rule CBS-007), `cdx:crypto:tls:preStandardHybrid` (`true` when a connection negotiated the draft X25519Kyber768 hybrid, on the traced `protocol` component: the draft KEM has no OID, so the property is the only record of the hybrid), and, on the `dynamic-<host>-<port>` egress services a traced run builds, `cdx:crypto:tls:offeredGroups` and `cdx:crypto:tls:keyShareGroups` (IANA group names in offer order, comma separated, one property per distinct value, sorted), `cdx:crypto:tls:negotiatedGroup`, `cdx:crypto:tls:pqOutcome` (`negotiated`, `server-declined` or `not-offered`; `server-declined` is recorded without a rule, because the server is usually outside the BOM owner's control), `cdx:crypto:tls:clientHelloBytes` (the length of the largest first ClientHello handshake message seen for the target, header included; a hybrid key share makes it larger than one 1,500-byte packet) and `cdx:crypto:tls:helloRetry` (`true` only). Group names a report channel invents, and any name that is neither an IANA group name nor a `0x` code point, are dropped rather than recorded. Application code that picks groups at runtime (Go `tls.Config.CurvePreferences`, Node.js `tls.connect`'s `ecdhCurve`, Java `SSLParameters.setNamedGroups`) is out of scope and is not read.
 
 - **PHP runtime per file:** `cdx:php:buildVersion` (in container, rootfs and OS scans, on unpackaged `file` components for `php`, `php-fpm`, `php-cgi`, `phpdbg`, `libphp*.so` and `frankenphp`, e.g. `8.4.26` or `8.6.0RC3`, from the compiled-in `X-Powered-By: PHP/` marker or the installed `php_version.h`), `cdx:php:buildVersionSource` (`binary` or `php_version.h`), and `cdx:php:sapi` (`cli`, `fpm`, `cgi`, `phpdbg`, `libphp` or `frankenphp`)
