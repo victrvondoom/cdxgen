@@ -3116,3 +3116,16 @@ input.components.exists(c,
 - Treat VS Code extension lifecycle scripts (`cdx:vscode-extension:lifecycleScripts`) with the same urgency as npm install scripts (`cdx:npm:hasInstallScript`); both represent install-time code execution risk. Wildcard activation events (`*`) combined with terminal access or filesystem provider contributions indicate extensions with broad host access capabilities.
 - In Rego examples, use helper predicates such as `has_prop(c, name, value)` to ensure all property checks evaluate against the same component instance, avoiding unintended cross-component matches from repeated `c.properties[_]` array iteration.
 - Match overlapping keys where noted (`cdx:npm:isWorkspace` and `cdx:npm:is_workspace`; Azure pool defaults and job overrides) so older and newer BOMs behave consistently in policy engines.
+
+
+### Post-quantum library API upgrade hints
+
+With `cdxgen --include-crypto` or `cbom`, supported library packages below their
+first documented stable release for both standardized ML-KEM and ML-DSA receive
+`cdx:crypto:pqc:libraryReadyFrom` (the upstream release number) and
+`cdx:crypto:pqc:libraryReadySource` (the release announcement URL). The initial
+catalog covers the Maven `org.bouncycastle:bcprov-jdk18on` and
+`org.bouncycastle:bcprov-jdk15to18` artifacts. Ambiguous Maven versions, including
+prereleases and vendor builds, get no estimate. These are API availability hints,
+not findings about algorithms actually in use, a safe-version recommendation, or
+evidence that a deployment enabled post-quantum cryptography.

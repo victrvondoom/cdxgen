@@ -1,0 +1,15 @@
+{
+  "$comment": "First documented stable upstream release exposing both standardized ML-KEM and ML-DSA APIs. This is API availability, not evidence of application use, deployment configuration, or a security approval.",
+  "libraries": [
+    {
+      "packageUrl": "pkg:maven/org.bouncycastle/bcprov-jdk18on",
+      "readyFrom": "1.79",
+      "source": "https://www.bouncycastle.org/resources/latest-nist-pqc-standards-and-more-bouncy-castle-java-1-79/"
+    },
+    {
+      "packageUrl": "pkg:maven/org.bouncycastle/bcprov-jdk15to18",
+      "readyFrom": "1.79",
+      "source": "https://www.bouncycastle.org/resources/latest-nist-pqc-standards-and-more-bouncy-castle-java-1-79/"
+    }
+  ]
+}
